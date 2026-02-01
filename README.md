@@ -126,19 +126,19 @@ The 6 digits show: **HH:MM:SS**
 ## Customization
 
 ### Change GPIO pins:
-Edit line 19 in `main.py`:
+Edit line 17 in `main.py`:
 ```python
 self.display = TM1637(clk=14, dio=15, brightness=BRIGHTNESS)
 ```
 
 ### Change sync interval:
-Edit line 24 in `main.py`:
+Edit line 12 in `config.py`:
 ```python
-self.sync_interval = 3600  # seconds (3600 = 1 hour)
+SYNC_INTERVAL = 3600  # seconds (3600 = 1 hour)
 ```
 
 ### Change colon blink pattern:
-Edit line 99 in `main.py`:
+Edit line 136 in `main.py`:
 ```python
 colon = current_time[5] % 2 == 0  # Currently blinks every second
 ```

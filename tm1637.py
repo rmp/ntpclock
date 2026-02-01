@@ -65,7 +65,7 @@ class TM1637:
         # Write display data
         self._start()
         self._write_byte(0xC0)  # Start at address 0
-        digits = [digits[2], digits[1], digits[0], digits[5], digits[4], digits[3]] # digit mapping on my board seems rather wonky
+        digits = [digits[2], digits[1], digits[0], digits[5], digits[4], digits[3]] # digit mapping seems rather wonky
 
         for i, digit in enumerate(digits):
             if digit is None:
@@ -86,7 +86,7 @@ class TM1637:
     
     def clear(self):
         """Clear the display"""
-        self.show([0,0,0,0,0,0], False)
+        self.show([8,8,8,8,8,8], False)
     
     def set_brightness(self, brightness):
         """Set brightness (0-7)"""

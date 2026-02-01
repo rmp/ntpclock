@@ -35,7 +35,7 @@ class NTPClock:
         # Show connecting animation
         dots = 0
         while not self.wlan.isconnected():
-            self.display.show([None, None, dots % 6, None, None, None])
+            self.display.show([dots % 8, None, None, None, None, None])
             time.sleep(0.5)
             dots += 1
             
@@ -44,7 +44,7 @@ class NTPClock:
                 self.display.clear()
                 return False
 
-        self.display.clear();
+        self.display.show([None, None, None, None, None, None]);
 
         print(f"Connected! IP: {self.wlan.ifconfig()[0]}")
         return True
@@ -83,7 +83,7 @@ class NTPClock:
         hour = '%02d' % hour
         
         # Convert to digits [H, H, M, M, S, S]
-        digits = [int(x) for x in [hour, minute, second]]
+        digits = [int(x) for x in hour + minute + second]
         print(digits)
 
         return digits
@@ -94,8 +94,8 @@ class NTPClock:
         if not self.connect_wifi():
             print("Cannot run without WiFi. Please check config.py")
             return
-        
-        # Initial time sync
+
+        # initial time sync
         if not self.sync_time():
             print("Initial sync failed. Retrying...")
             time.sleep(5)
@@ -104,6 +104,22 @@ class NTPClock:
                 return
         
         print("Clock running... Press Ctrl+C to stop")
+        self.display.show([1,0,0,0,0,0]);
+        dots = 0
+        while not self.sync_time():
+            print("Syncing time...")
+            self.display.show([None, dots % 8, None, None, None, None])
+            time.sleep(0.5)
+            dots += 1
+
+            if dots > 30:  # Timeout after ~15 seconds
+                print("Could not sync time. Exiting.")
+                self.display.show([0,1,0,0,0,0])
+                #self.display.clear()
+                return False
+        
+        print("Clock running...")
+        #self.display.show([0,0,1,0,0,0]);
         
         try:
             while True:
@@ -114,11 +130,16 @@ class NTPClock:
                 # Get current time
                 current_time = self.get_local_time()
                 digits = self.format_time_digits(current_time)
-                
+                print(digits)
+
                 # Show time with blinking colon
                 colon = current_time[5] % 2 == 0  # Blink every second
                 self.display.show(digits, colon)
-                
+                #if colon is True:
+                #    self.display.show([1,1,1,0,0,0], True);
+                #else:
+                #    self.display.show([0,0,0,1,1,1], False);
+
                 # Small delay
                 time.sleep(0.1)
                 
@@ -131,5 +152,4 @@ class NTPClock:
 if __name__ == "__main__":
     clock = NTPClock()
     clock.run()
-
 
